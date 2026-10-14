@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "PageFrameApplication",
+      "request": "launch",
+      "mainClass": "site.davidhebert.page_frame.PageFrameApplication",
+      "projectName": "page-frame",
+      "envFile": "${workspaceFolder}/page-frame/.env"
+    }
+  ]
+}
