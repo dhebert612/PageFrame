@@ -4,45 +4,59 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Book extends MediaItem{
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
 
-    private List<String> authors;
+@Entity
+public class Book extends MediaItem {
+
+    @ElementCollection
+    private List<String> authors = new ArrayList<>();
+
     private String isbn;
+
     private Integer pageCount;
+
     private String workId;
 
-
-
-    public Book(String title, Integer releaseYear, List<String> genres, List<String> authors, String isbn, Integer pageCount, String workId) {
+    public Book(String title, Integer releaseYear, List<String> genres,
+                List<String> authors, String isbn, Integer pageCount, String workId) {
         super(title, releaseYear, genres);
-        if(authors == null || authors.isEmpty()) throw new IllegalArgumentException("must have at least 1 author");
-        if(pageCount != null && pageCount <= 0) throw new IllegalArgumentException("page count must be above 0");
-        this.authors = new ArrayList<>(authors);
+
+        if (authors == null || authors.isEmpty()) {
+            throw new IllegalArgumentException("must have at least 1 author");
+        }
+
+        // TODO (practice): pageCount is optional, but if it's provided it must be positive.
+        //   Throw an IllegalArgumentException otherwise. Watch the null case.
+        if(pageCount < 0) throw new IllegalArgumentException("page count must be positive");
+
+        // TODO (practice): copy the authors into this.authors.
+        //   The field is already initialized to an empty list, so don't create a new one.
+        this.authors.addAll(authors);
+
         this.isbn = isbn;
         this.pageCount = pageCount;
         this.workId = workId;
     }
 
-    public List<String> getAuthors() {
-        return Collections.unmodifiableList(this.authors);
+    // Required by JPA: Hibernate creates the object with this, then fills the fields.
+    protected Book() {
     }
 
-
+    public List<String> getAuthors() {
+        return Collections.unmodifiableList(authors);
+    }
 
     public String getIsbn() {
         return isbn;
     }
 
-
-
     public Integer getPageCount() {
         return pageCount;
     }
 
-
-
     public String getWorkId() {
         return workId;
     }
-    
 }
