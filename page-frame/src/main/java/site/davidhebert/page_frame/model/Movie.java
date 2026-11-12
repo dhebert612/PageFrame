@@ -6,11 +6,13 @@ import java.util.List;
 
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OrderColumn;
 
 @Entity
 public class Movie extends MediaItem {
 
     @ElementCollection
+    @OrderColumn
     private List<String> directors = new ArrayList<>();
 
     private Integer runtimeMinutes;
