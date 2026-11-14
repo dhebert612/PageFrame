@@ -46,6 +46,10 @@ public class Book extends MediaItem {
     protected Book() {
     }
 
+    public String getType(){
+        return "BOOK";
+    }
+
     public List<String> getAuthors() {
         return Collections.unmodifiableList(authors);
     }

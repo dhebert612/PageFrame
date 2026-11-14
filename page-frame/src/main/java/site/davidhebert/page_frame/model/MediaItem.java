@@ -42,6 +42,8 @@ public abstract class MediaItem{
         if(genres != null) this.genres = new ArrayList<>(genres);
     }
 
+    public abstract String getType();
+
     protected MediaItem(){
     }
 

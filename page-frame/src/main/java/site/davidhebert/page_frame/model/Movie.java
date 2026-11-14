@@ -52,4 +52,9 @@ public class Movie extends MediaItem {
     public String getImdbId() {
         return imdbId;
     }
+
+    @Override
+    public String getType() {
+        return "MOVIE";
+    }
 }

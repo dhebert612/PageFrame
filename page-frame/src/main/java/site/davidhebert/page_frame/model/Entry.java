@@ -65,6 +65,10 @@ public class Entry {
         this.rating = rating;
     }
 
+     public Long getId() {
+        return id;
+    }
+
     public MediaItem getItem() {
         return item;
     }
