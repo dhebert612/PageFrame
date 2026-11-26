@@ -31,7 +31,7 @@ public class Book extends MediaItem {
 
         // TODO (practice): pageCount is optional, but if it's provided it must be positive.
         //   Throw an IllegalArgumentException otherwise. Watch the null case.
-        if(pageCount < 0) throw new IllegalArgumentException("page count must be positive");
+        if(pageCount != null && pageCount <= 0) throw new IllegalArgumentException("page count must be positive");
 
         // TODO (practice): copy the authors into this.authors.
         //   The field is already initialized to an empty list, so don't create a new one.

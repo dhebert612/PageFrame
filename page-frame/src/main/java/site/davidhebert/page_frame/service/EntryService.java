@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import site.davidhebert.page_frame.dto.EntryResponse;
+import site.davidhebert.page_frame.exception.NotFoundException;
 import site.davidhebert.page_frame.model.Entry;
 import site.davidhebert.page_frame.model.MediaItem;
 import site.davidhebert.page_frame.repository.EntryRepository;
@@ -23,12 +24,12 @@ public class EntryService {
     }
 
     private Entry loadEntry(Long entryId){
-        return entryRepository.findById(entryId).orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
+        return entryRepository.findById(entryId).orElseThrow(() -> new NotFoundException("No entry with id " + entryId));
     }
 
     @Transactional
     public EntryResponse addEntry(Long mediaItemId){
-       MediaItem item = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new IllegalArgumentException("No media item with id " + mediaItemId));
+       MediaItem item = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new NotFoundException("No media item with id " + mediaItemId));
        Entry entry = new Entry(item);
        return EntryResponse.from(entryRepository.save(entry));
     } 

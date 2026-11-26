@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import site.davidhebert.page_frame.dto.BookResponse;
 import site.davidhebert.page_frame.dto.MediaItemSummary;
 import site.davidhebert.page_frame.dto.MovieResponse;
+import site.davidhebert.page_frame.exception.NotFoundException;
 import site.davidhebert.page_frame.model.Book;
 import site.davidhebert.page_frame.model.MediaItem;
 import site.davidhebert.page_frame.model.Movie;
@@ -23,7 +24,7 @@ public class MediaItemService {
     }
 
     private MediaItem loadMedia(Long mediaItemId){
-        MediaItem mediaItem = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new IllegalArgumentException("No media item with id " + mediaItemId));
+        MediaItem mediaItem = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new NotFoundException("No media item with id " + mediaItemId));
         return mediaItem;
     }
 
