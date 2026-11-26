@@ -6,11 +6,21 @@ meta {
 
 post {
   url: http://localhost:8080/api/v1/media/books
-  body: none
+  body: json
   auth: inherit
+}
+
+body:json {
+  {
+    "title": "The Left Hand of Darkness",
+    "releaseYear": 1969,
+    "genres": ["Science Fiction"],
+    "authors": ["Ursula K. Le Guin"]
+  }
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
   forwardAuthorizationHeader: false
 }
