@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import site.davidhebert.page_frame.dto.EntryResponse;
 import site.davidhebert.page_frame.model.Entry;
 import site.davidhebert.page_frame.model.MediaItem;
 import site.davidhebert.page_frame.repository.EntryRepository;
@@ -21,48 +22,52 @@ public class EntryService {
         this.mediaItemRepository = mediaItemRepository;
     }
 
+    private Entry loadEntry(Long entryId){
+        return entryRepository.findById(entryId).orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
+    }
+
     @Transactional
-    public Entry addEntry(Long mediaItemId){
+    public EntryResponse addEntry(Long mediaItemId){
        MediaItem item = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new IllegalArgumentException("No media item with id " + mediaItemId));
        Entry entry = new Entry(item);
-       return entryRepository.save(entry);
+       return EntryResponse.from(entryRepository.save(entry));
     } 
 
     @Transactional(readOnly = true)
-    public Entry getEntry(Long entryId){
-        return entryRepository.findById(entryId).orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
+    public EntryResponse getEntry(Long entryId){
+        return EntryResponse.from(loadEntry(entryId));
     }
 
     //readOnly = true to skip dirty checking small performance boost
     @Transactional(readOnly = true)
-    public List<Entry> getAllEntries(){
-        return entryRepository.findAll();
+    public List<EntryResponse> getAllEntries(){
+        return entryRepository.findAll().stream().map((entry) -> EntryResponse.from(entry)).toList();
     }
 
     @Transactional
-    public Entry startEntry(Long entryId, LocalDate startDate){
-        Entry entry = getEntry(entryId);
+    public EntryResponse startEntry(Long entryId, LocalDate startDate){
+        Entry entry = loadEntry(entryId);
         entry.start(startDate);
-        return entry;
+        return EntryResponse.from(entry);
     }
 
     @Transactional
-    public Entry finishEntry(Long entryId, LocalDate finishDate, Integer rating){
-        Entry entry = getEntry(entryId);
+    public EntryResponse finishEntry(Long entryId, LocalDate finishDate, Integer rating){
+        Entry entry = loadEntry(entryId);
         entry.finish(finishDate, rating);
-        return entry;
+        return EntryResponse.from(entry);
     }
 
     @Transactional
-    public Entry updateNotes(Long entryId, String note){
-        Entry entry = getEntry(entryId);
+    public EntryResponse updateNotes(Long entryId, String note){
+        Entry entry = loadEntry(entryId);
         entry.setNotes(note);
-        return entry;
+        return EntryResponse.from(entry);
     }
 
     @Transactional
     public void deleteEntry(Long entryId){
-        Entry entry = getEntry(entryId);
+        Entry entry = loadEntry(entryId);
         entryRepository.delete(entry);
     }
 }

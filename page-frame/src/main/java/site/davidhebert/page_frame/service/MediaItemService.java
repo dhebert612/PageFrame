@@ -5,6 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import site.davidhebert.page_frame.dto.BookResponse;
+import site.davidhebert.page_frame.dto.MediaItemSummary;
+import site.davidhebert.page_frame.dto.MovieResponse;
 import site.davidhebert.page_frame.model.Book;
 import site.davidhebert.page_frame.model.MediaItem;
 import site.davidhebert.page_frame.model.Movie;
@@ -19,26 +22,31 @@ public class MediaItemService {
         this.mediaItemRepository = mediaItemRepository;
     }
 
-    @Transactional
-    public Book createBook(String title, Integer releaseYear, List<String> genres, List<String> authors, String isbn, Integer pageCount, String workId) {
-        Book book = new Book(title, releaseYear, genres, authors, isbn, pageCount, workId);
-        return mediaItemRepository.save(book);
-    }
-
-    @Transactional
-    public Movie createMovie(String title, Integer releaseYear, List<String> genres, List<String> directors, Integer runtimeMinutes, String imdbId) {
-        Movie movie = new Movie(title, releaseYear, genres, directors, runtimeMinutes, imdbId);
-        return mediaItemRepository.save(movie);
-    }
-
-    @Transactional(readOnly = true)
-    public MediaItem getMediaItem(Long mediaItemId) {
+    private MediaItem loadMedia(Long mediaItemId){
         MediaItem mediaItem = mediaItemRepository.findById(mediaItemId).orElseThrow(() -> new IllegalArgumentException("No media item with id " + mediaItemId));
         return mediaItem;
     }
 
+    @Transactional
+    public BookResponse createBook(String title, Integer releaseYear, List<String> genres, List<String> authors, String isbn, Integer pageCount, String workId) {
+        Book book = new Book(title, releaseYear, genres, authors, isbn, pageCount, workId);
+        return BookResponse.from(mediaItemRepository.save(book));
+    }
+
+    @Transactional
+    public MovieResponse createMovie(String title, Integer releaseYear, List<String> genres, List<String> directors, Integer runtimeMinutes, String imdbId) {
+        Movie movie = new Movie(title, releaseYear, genres, directors, runtimeMinutes, imdbId);
+        return MovieResponse.from(mediaItemRepository.save(movie));
+    }
+
     @Transactional(readOnly = true)
-    public List<MediaItem> getAllMediaItems() {
-        return mediaItemRepository.findAll();
+    public MediaItemSummary getMediaItem(Long mediaItemId) {
+        MediaItem mediaItem = loadMedia(mediaItemId);
+        return MediaItemSummary.from(mediaItem);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MediaItemSummary> getAllMediaItems() {
+        return mediaItemRepository.findAll().stream().map((media) -> MediaItemSummary.from(media)).toList();
     }
 }
