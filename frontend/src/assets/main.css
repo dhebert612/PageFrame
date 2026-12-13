@@ -1,0 +1,100 @@
+/* PageFrame — global styles
+   Cozy, warm, scrapbook look: cream paper, ink-brown text,
+   soft terracotta / sage / mustard accents. */
+
+:root {
+  /* paper & ink */
+  --paper: #f6efe3;
+  --paper-deep: #ede1cc;
+  --card: #fffaf2;
+  --ink: #3b2f2a;
+  --ink-soft: #6e5c51;
+  --line: #e2d4bd;
+
+  /* accents */
+  --terracotta: #c4593f;
+  --sage: #7f9160;
+  --mustard: #cf9b35;
+  --rose: #c97b7b;
+  --plum: #7d6278;
+
+  /* status sticker colours (background / text) */
+  --planned-bg: #f6e3b4;
+  --planned-ink: #7a5714;
+  --progress-bg: #dfe6cc;
+  --progress-ink: #4d5c33;
+  --finished-bg: #f3d2c6;
+  --finished-ink: #8a3523;
+  --dropped-bg: #e6dbe3;
+  --dropped-ink: #5d4458;
+
+  /* washi tape */
+  --tape: rgba(222, 199, 148, 0.7);
+
+  /* type */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+
+  /* shape & depth */
+  --radius: 6px;
+  --shadow: 0 1px 2px rgba(59, 47, 42, 0.08), 0 6px 16px rgba(59, 47, 42, 0.1);
+  --shadow-lift: 0 2px 4px rgba(59, 47, 42, 0.1), 0 12px 28px rgba(59, 47, 42, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  /* paper with a faint dotted-notebook texture */
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(59, 47, 42, 0.13) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--ink);
+}
+
+a {
+  color: var(--terracotta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
