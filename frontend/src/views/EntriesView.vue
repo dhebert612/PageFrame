@@ -1,20 +1,21 @@
 <script setup lang="ts">
-    import { ref, onMounted } from 'vue'
-    import type { Entry } from '@/types/Entry'
-    import { useEntryStore } from '@/stores/entries'
-    const store = useEntryStore()
-    onMounted(async () => {
-        store.fetchEntries()
-    })
+import { onMounted } from 'vue'
+import { useEntryStore } from '@/stores/entries'
 
+const store = useEntryStore()
+
+onMounted(() => store.fetchEntries())
 </script>
 
 <template>
     <main class="page">
         <header class="page-header">
-            <p class="kicker">PageFrame</p>
-            <h1>My Entries</h1>
-            <p class="subtitle">Everything on your shelf, read and unread.</p>
+            <div>
+                <p class="kicker">PageFrame</p>
+                <h1>My Entries</h1>
+                <p class="subtitle">Everything on your shelf, read and unread.</p>
+            </div>
+            <RouterLink to="/books/new" class="add-link">+ Add a book</RouterLink>
         </header>
 
         <p v-if="store.loading" class="state">Loading...</p>
@@ -41,6 +42,11 @@
 
 /* ---------- header ---------- */
 .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
     margin-bottom: 2.75rem;
 }
 
@@ -55,7 +61,6 @@
 
 .page-header h1 {
     font-size: clamp(2.2rem, 5vw, 3.2rem);
-    /* hand-drawn-ish highlighter stroke under the title */
     display: inline;
     background-image: linear-gradient(
         transparent 62%,
@@ -71,6 +76,24 @@
     font-style: italic;
     font-size: 1.1rem;
     color: var(--ink-soft);
+}
+
+/* "+ Add a book" as a little sticker button */
+.add-link {
+    padding: 0.6rem 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    color: #fffaf2;
+    background: var(--terracotta);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 #9c4430;
+    transform: rotate(-2deg);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.add-link:hover {
+    background: #b44f37;
+    transform: rotate(0deg) translateY(-1px);
 }
 
 /* ---------- loading / error / empty ---------- */
@@ -118,7 +141,6 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* slightly different tilt per card, like photos pinned in a scrapbook */
 .entry-card:nth-child(2n) {
     transform: rotate(1.2deg);
 }
@@ -131,7 +153,6 @@
     box-shadow: var(--shadow-lift);
 }
 
-/* strip of washi tape holding the card down */
 .entry-card::before {
     content: '';
     position: absolute;

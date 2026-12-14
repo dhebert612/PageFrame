@@ -60,7 +60,7 @@ body {
   color: var(--ink);
   /* paper with a faint dotted-notebook texture */
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(59, 47, 42, 0.13) 1.4px, transparent 1.4px);
+  background-image: radial-gradient(rgba(59, 47, 42, 0.07) 1px, transparent 1px);
   background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
 }
