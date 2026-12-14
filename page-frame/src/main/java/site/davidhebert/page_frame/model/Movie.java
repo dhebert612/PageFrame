@@ -28,7 +28,7 @@ public class Movie extends MediaItem {
         }
 
         // TODO (practice): runtimeMinutes is optional, but if it's provided it must be positive.
-        if(runtimeMinutes < 0) throw new IllegalArgumentException("runtime minutes must be positive");
+        if(runtimeMinutes != null && runtimeMinutes <= 0) throw new IllegalArgumentException("runtime minutes must be positive");
 
         // TODO (practice): copy the directors into this.directors (same pattern as Book).
         this.directors.addAll(directors);
