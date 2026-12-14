@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import AppNav from '@/components/AppNav.vue'
 </script>
 
 <template>
+  <AppNav />
   <RouterView />
 </template>
