@@ -1,25 +1,10 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
     import type { Entry } from '@/types/Entry'
-    const url = 'http://localhost:8080/api/v1/entries'
-    const entries = ref<Entry[]>([])
-    const loading = ref<boolean>(true)
-    const error = ref<string|null>(null)
-
+    import { useEntryStore } from '@/stores/entries'
+    const store = useEntryStore()
     onMounted(async () => {
-        try{
-            const response = await fetch(url)
-            if(!response.ok) throw new Error(`Request failed with status ${response.status}`)
-            const data = await response.json()
-            entries.value = data
-        }catch(err){
-            if (err instanceof Error){
-                error.value = err.message
-            }else error.value = "Something went wrong"
-        }finally{
-            loading.value = false
-        }
-
+        store.fetchEntries()
     })
 
 </script>
@@ -32,11 +17,11 @@
             <p class="subtitle">Everything on your shelf, read and unread.</p>
         </header>
 
-        <p v-if="loading" class="state">Loading...</p>
-        <p v-else-if="error" class="state state--error">{{ error }}</p>
-        <p v-else-if="entries.length === 0" class="state">No Entries</p>
+        <p v-if="store.loading" class="state">Loading...</p>
+        <p v-else-if="store.error" class="state state--error">{{ store.error }}</p>
+        <p v-else-if="store.entries.length === 0 && store.loaded" class="state">No Entries</p>
         <ul v-else class="shelf">
-            <li v-for="entry in entries" :key="entry.id" class="entry-card">
+            <li v-for="entry in store.entries" :key="entry.id" class="entry-card">
                 <span class="media-type">{{ entry.mediaItem.type }}</span>
                 <h2 class="entry-title">{{ entry.mediaItem.title }}</h2>
                 <span class="status" :class="`status--${entry.status}`">
