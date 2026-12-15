@@ -15,4 +15,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      // Dev only: forward API calls to Spring Boot running locally.
+      // In production, nginx does this instead.
+      '/api': 'http://localhost:8080',
+    },
+  },
 })

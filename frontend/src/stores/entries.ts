@@ -4,7 +4,7 @@ import type { Entry } from '@/types/Entry'
 import type { CreateBookRequest } from '@/types/CreateBookRequest'
 import { todayIso } from '@/utils/format'
 
-const API = 'http://localhost:8080/api/v1'
+const API = '/api/v1'
 
 /**
  * Sends a request to the backend and returns the parsed JSON.
