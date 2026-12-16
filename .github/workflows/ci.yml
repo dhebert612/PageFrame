@@ -88,3 +88,29 @@ jobs:
           tags: |
             ghcr.io/dhebert612/pageframe-frontend:latest
             ghcr.io/dhebert612/pageframe-frontend:${{ github.sha }}
+
+  deploy:
+    name: Deploy to NAS
+    needs: [ images ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: deploy-nas
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Deploy over SSH
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_KNOWN_HOSTS: ${{ secrets.NAS_KNOWN_HOSTS }}
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$NAS_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "$NAS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes "$NAS_USER@$NAS_HOST"
