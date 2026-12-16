@@ -1,4 +1,6 @@
 package site.davidhebert.page_frame.dto;
 
-public record AddEntryRequest(Long mediaItemId) {
+import jakarta.validation.constraints.NotNull;
+
+public record AddEntryRequest(@NotNull Long mediaItemId) {
 }
