@@ -27,10 +27,8 @@ public class Movie extends MediaItem {
             throw new IllegalArgumentException("must have at least 1 director");
         }
 
-        // TODO (practice): runtimeMinutes is optional, but if it's provided it must be positive.
         if(runtimeMinutes != null && runtimeMinutes <= 0) throw new IllegalArgumentException("runtime minutes must be positive");
 
-        // TODO (practice): copy the directors into this.directors (same pattern as Book).
         this.directors.addAll(directors);
 
         this.runtimeMinutes = runtimeMinutes;
@@ -57,4 +55,6 @@ public class Movie extends MediaItem {
     public String getType() {
         return "MOVIE";
     }
+
+    @Override public List<String> getCreators() { return getDirectors(); }
 }
