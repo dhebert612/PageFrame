@@ -65,7 +65,13 @@ public class Entry {
         this.rating = rating;
     }
 
-     public Long getId() {
+    public void drop() {
+        if(this.status == Status.FINISHED) throw new IllegalArgumentException("can't drop a finished entry");
+        if(this.status == Status.DROPPED) throw new IllegalArgumentException("Entry is already droppped");
+        this.status = Status.DROPPED;
+    }
+
+    public Long getId() {
         return id;
     }
 

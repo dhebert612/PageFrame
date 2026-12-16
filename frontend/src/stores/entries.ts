@@ -82,6 +82,12 @@ export const useEntryStore = defineStore('entries', () => {
     return updated
   }
 
+  async function dropEntry(id: number) {
+    const updated = await send<Entry>(`/entries/${id}/drop`, 'POST')
+    replaceEntry(updated)
+    return updated
+  }
+
   async function updateNotes(id: number, notes: string | null) {
     const updated = await send<Entry>(`/entries/${id}/notes`, 'PATCH', { notes })
     replaceEntry(updated)
@@ -102,6 +108,7 @@ export const useEntryStore = defineStore('entries', () => {
     addBook,
     startEntry,
     finishEntry,
+    dropEntry,
     updateNotes,
     deleteEntry,
   }

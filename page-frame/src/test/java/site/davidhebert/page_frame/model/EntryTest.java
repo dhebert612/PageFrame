@@ -185,4 +185,33 @@ class EntryTest {
             assertThat(entry.getRating()).isNull();
         }
     }
+
+    @Nested
+    class Dropping {
+        @Test
+        void dropsAPlannedEntry() {
+            entry.drop();
+            assertThat(entry.getStatus()).isEqualTo(Status.DROPPED);
+        }
+
+        @Test
+        void keepsTheStartDateWhenDroppingInProgress() {
+            entry.start(LocalDate.of(2026, 3, 3));
+            entry.drop();
+            assertThat(entry.getDateStarted()).isEqualTo(LocalDate.of(2026, 3, 3));
+        }
+
+        @Test
+        void rejectsDroppingAFinishedEntry() {
+            entry.finish(LocalDate.of(2026, 3, 10), 8);
+            assertThatThrownBy(entry::drop).isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @Test
+        void canStartAgainAfterDropping() {
+            entry.drop();
+            entry.start(LocalDate.of(2026, 4, 1));
+            assertThat(entry.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        }
+    }
 }

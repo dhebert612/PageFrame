@@ -58,6 +58,11 @@ public class EntryController {
         Integer rating = request.rating();
         return entryService.finishEntry(id, finishDate, rating);
     }
+
+    @PostMapping("/{id}/drop")
+    public EntryResponse dropEntry(@PathVariable Long id) { 
+        return entryService.dropEntry(id); 
+    }
     
     @PatchMapping("/{id}/notes")
     public EntryResponse updateNotes(@PathVariable Long id, @RequestBody UpdateNotesRequest request) {

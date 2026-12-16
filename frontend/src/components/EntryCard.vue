@@ -26,7 +26,9 @@ async function run(action: () => Promise<unknown>) {
 }
 
 const start = () => run(() => store.startEntry(props.entry.id))
+const drop = () => run(() => store.dropEntry(props.entry.id))
 const remove = () => run(() => store.deleteEntry(props.entry.id))
+
 </script>
 
 <template>
@@ -86,6 +88,16 @@ const remove = () => run(() => store.deleteEntry(props.entry.id))
         @click="start"
       >
         Revisit
+      </button>
+
+      <button
+        v-if="entry.status === 'PLANNED' || entry.status === 'IN_PROGRESS'"
+        type="button"
+        class="chip chip--quiet"
+        :disabled="busy"
+        @click="drop"
+      >
+        Drop
       </button>
 
       <button
