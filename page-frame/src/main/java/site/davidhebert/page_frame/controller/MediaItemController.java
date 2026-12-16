@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import site.davidhebert.page_frame.dto.BookResponse;
 import site.davidhebert.page_frame.dto.CreateBookRequest;
@@ -39,7 +40,7 @@ public class MediaItemController {
     }
 
     @PostMapping("/books")
-    public ResponseEntity<BookResponse> createBook(@RequestBody CreateBookRequest request) {
+    public ResponseEntity<BookResponse> createBook(@Valid @RequestBody CreateBookRequest request) {
         BookResponse created = mediaItemService.createBook(
                 request.title(),
                 request.releaseYear(),
@@ -52,7 +53,7 @@ public class MediaItemController {
     }
 
     @PostMapping("/movies")
-    public ResponseEntity<MovieResponse> createMovie(@RequestBody CreateMovieRequest request) {
+    public ResponseEntity<MovieResponse> createMovie(@Valid @RequestBody CreateMovieRequest request) {
         MovieResponse created = mediaItemService.createMovie(
                 request.title(),
                 request.releaseYear(),
