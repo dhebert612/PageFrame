@@ -45,3 +45,40 @@ jobs:
       - name: Type-check and build
         run: npm run build
         working-directory: frontend
+    
+  images:
+    name: Publish images
+    needs: [ backend, frontend ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./page-frame
+          push: true
+          tags: |
+            ghcr.io/dhebert612/pageframe-backend:latest
+            ghcr.io/dhebert612/pageframe-backend:${{ github.sha }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/dhebert612/pageframe-frontend:latest
+            ghcr.io/dhebert612/pageframe-frontend:${{ github.sha }}
