@@ -1,5 +1,6 @@
 package site.davidhebert.page_frame.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -105,17 +106,17 @@ class EntryControllerTest {
 
     @Test
     void invalidFinishReturns400WithTheDomainMessage() throws Exception {
-        when(entryService.finishEntry(1L, LocalDate.of(2026, 11, 25), 11))
-                .thenThrow(new IllegalArgumentException("rating must be between 0 - 10"));
+        when(entryService.finishEntry(anyLong(), any(), any()))
+        .thenThrow(new IllegalArgumentException("finish date must be after start date"));
 
         mockMvc.perform(post("/api/v1/entries/1/finish")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "dateFinished": "2026-11-25", "rating": 11 }
+                                { "dateFinished": "2026-11-25", "rating": 8 }
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.statusCode").value(400))
-                .andExpect(jsonPath("$.message").value("rating must be between 0 - 10"));
+                .andExpect(jsonPath("$.message").value("finish date must be after start date"));
     }
 
     @Test
@@ -147,5 +148,27 @@ class EntryControllerTest {
 
         mockMvc.perform(delete("/api/v1/entries/99"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsANonNumericId() throws Exception {
+        mockMvc.perform(get("/api/v1/entries/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid value 'abc' for 'id'"));
+    }
+
+    @Test
+    void rejectsMalformedJson() throws Exception {
+        mockMvc.perform(post("/api/v1/entries").contentType(MediaType.APPLICATION_JSON).content("{ not json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request body is missing or malformed"));
+    }
+
+    @Test
+    void rejectsARatingOutOfRange() throws Exception {
+        mockMvc.perform(post("/api/v1/entries/1/finish").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dateFinished\":\"2026-12-01\",\"rating\":11}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("rating must be less than or equal to 10"));
     }
 }

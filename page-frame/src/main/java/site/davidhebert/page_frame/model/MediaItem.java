@@ -43,6 +43,7 @@ public abstract class MediaItem{
     }
 
     public abstract String getType();
+    public abstract List<String> getCreators();
 
     protected MediaItem(){
     }

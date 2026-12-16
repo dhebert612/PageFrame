@@ -60,6 +60,13 @@ public class EntryService {
     }
 
     @Transactional
+    public EntryResponse dropEntry(Long entryId) {
+        Entry entry = loadEntry(entryId);
+        entry.drop();
+        return EntryResponse.from(entry);
+    }
+
+    @Transactional
     public EntryResponse updateNotes(Long entryId, String note){
         Entry entry = loadEntry(entryId);
         entry.setNotes(note);

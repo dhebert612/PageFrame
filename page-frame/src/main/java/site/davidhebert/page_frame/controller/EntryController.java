@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import site.davidhebert.page_frame.dto.AddEntryRequest;
 import site.davidhebert.page_frame.dto.EntryResponse;
 import site.davidhebert.page_frame.dto.FinishEntryRequest;
@@ -42,32 +43,33 @@ public class EntryController {
     }
 
     @PostMapping
-    public ResponseEntity<EntryResponse> addEntry(@RequestBody AddEntryRequest request) {
+    public ResponseEntity<EntryResponse> addEntry(@Valid @RequestBody AddEntryRequest request) {
         EntryResponse created = entryService.addEntry(request.mediaItemId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PostMapping("/{id}/start")
-    public EntryResponse startEntry(@PathVariable Long id, @RequestBody StartEntryRequest request) {
+    public EntryResponse startEntry(@PathVariable Long id, @Valid @RequestBody StartEntryRequest request) {
         return entryService.startEntry(id, request.dateStarted());
     }
 
     @PostMapping("/{id}/finish")
-    public EntryResponse finishEntry(@RequestBody FinishEntryRequest request, @PathVariable Long id) {
+    public EntryResponse finishEntry(@Valid @RequestBody FinishEntryRequest request, @PathVariable Long id) {
         LocalDate finishDate = request.dateFinished();
         Integer rating = request.rating();
         return entryService.finishEntry(id, finishDate, rating);
     }
+
+    @PostMapping("/{id}/drop")
+    public EntryResponse dropEntry(@PathVariable Long id) { 
+        return entryService.dropEntry(id); 
+    }
     
     @PatchMapping("/{id}/notes")
-    public EntryResponse updateNotes(@PathVariable Long id, @RequestBody UpdateNotesRequest request) {
+    public EntryResponse updateNotes(@PathVariable Long id, @Valid @RequestBody UpdateNotesRequest request) {
         return entryService.updateNotes(id, request.notes());
     }
 
-    // TODO (practice): DELETE /api/v1/entries/{id}
-    //   - new: a successful delete returns 204 No Content, with no body
-    //   - the method returns ResponseEntity<Void>
-    //   - look up ResponseEntity.noContent() and what you call after it to finish building
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEntry(@PathVariable Long id){
         entryService.deleteEntry(id);
