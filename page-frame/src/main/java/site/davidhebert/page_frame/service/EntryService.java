@@ -42,7 +42,7 @@ public class EntryService {
     //readOnly = true to skip dirty checking small performance boost
     @Transactional(readOnly = true)
     public List<EntryResponse> getAllEntries(){
-        return entryRepository.findAll().stream().map((entry) -> EntryResponse.from(entry)).toList();
+        return entryRepository.findAllWithItem().stream().map(EntryResponse::from).toList();
     }
 
     @Transactional
