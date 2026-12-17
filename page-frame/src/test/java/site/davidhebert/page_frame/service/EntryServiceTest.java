@@ -85,7 +85,7 @@ class EntryServiceTest {
     void getAllEntriesConvertsEveryEntry() {
         Entry first = new Entry(dune);
         Entry second = new Entry(new Book("Emma", 1815, null, List.of("Jane Austen"), null, null, null));
-        when(entryRepository.findAll()).thenReturn(List.of(first, second));
+        when(entryRepository.findAllWithItem()).thenReturn(List.of(first, second));
 
         List<EntryResponse> responses = service.getAllEntries();
 
