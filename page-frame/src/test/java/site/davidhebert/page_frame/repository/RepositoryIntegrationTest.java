@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import site.davidhebert.page_frame.IntegrationTest;
+import site.davidhebert.page_frame.model.AppUser;
 import site.davidhebert.page_frame.model.Book;
 import site.davidhebert.page_frame.model.Entry;
 import site.davidhebert.page_frame.model.MediaItem;
 import site.davidhebert.page_frame.model.Movie;
 import site.davidhebert.page_frame.model.Status;
+import site.davidhebert.page_frame.service.EntryService;
 
 /**
  * Repository tests against real PostgreSQL.
@@ -35,11 +38,21 @@ class RepositoryIntegrationTest {
     @Autowired
     private EntryRepository entryRepository;
 
+    @Autowired
+    private AppUserRepository userRepository;
+
+    @Autowired
+    private EntryService entryService;
+
     @PersistenceContext
     private EntityManager entityManager;
 
-    @Autowired
-    private site.davidhebert.page_frame.service.EntryService entryService;
+    private Long ownerId;
+
+    @BeforeEach
+    void createOwner() {
+        ownerId = userRepository.save(new AppUser("reader@example.com", "{noop}unused", "Reader")).getId();
+    }
 
     private void flushAndClear() {
         entityManager.flush();
@@ -80,7 +93,7 @@ class RepositoryIntegrationTest {
     void persistsAnEntryLifecycle() {
         Book book = mediaItemRepository.save(
                 new Book("Piranesi", 2020, List.of(), List.of("Susanna Clarke"), null, null, null));
-        Entry entry = new Entry(book);
+        Entry entry = new Entry(book, ownerId);
         entry.start(LocalDate.of(2026, 11, 20));
         entry.finish(LocalDate.of(2026, 11, 25), 9);
         entry.setNotes("A house of endless halls.");
@@ -89,6 +102,7 @@ class RepositoryIntegrationTest {
 
         Entry loaded = entryRepository.findById(entryId).orElseThrow();
 
+        assertThat(loaded.getOwnerId()).isEqualTo(ownerId);
         assertThat(loaded.getStatus()).isEqualTo(Status.FINISHED);
         assertThat(loaded.getRating()).isEqualTo(9);
         assertThat(loaded.getDateStarted()).isEqualTo(LocalDate.of(2026, 11, 20));
@@ -98,14 +112,27 @@ class RepositoryIntegrationTest {
     }
 
     @Test
+    void findsAnEntryOnlyForItsOwner() {
+        Long otherUserId = userRepository.save(new AppUser("other@example.com", "{noop}unused", "Other")).getId();
+        Book book = mediaItemRepository.save(
+                new Book("Kindred", 1979, List.of(), List.of("Octavia E. Butler"), null, null, null));
+        Long entryId = entryRepository.save(new Entry(book, ownerId)).getId();
+        flushAndClear();
+
+        assertThat(entryRepository.findByIdAndOwnerId(entryId, ownerId)).isPresent();
+        assertThat(entryRepository.findByIdAndOwnerId(entryId, otherUserId)).isEmpty();
+        assertThat(entryRepository.findAllWithItemByOwnerId(otherUserId)).isEmpty();
+    }
+
+    @Test
     void deletingTheLastEntryRemovesTheBookAndItsAuthors() {
         Book book = mediaItemRepository.save(
                 new Book("Circe", 2018, List.of("Myth"), List.of("Madeline Miller"), null, null, null));
-        Long entryId = entryRepository.save(new Entry(book)).getId();
+        Long entryId = entryRepository.save(new Entry(book, ownerId)).getId();
         Long bookId = book.getId();
         flushAndClear();
 
-        entryService.deleteEntry(entryId);
+        entryService.deleteEntry(ownerId, entryId);
         flushAndClear();
 
         assertThat(entryRepository.findById(entryId)).isEmpty();

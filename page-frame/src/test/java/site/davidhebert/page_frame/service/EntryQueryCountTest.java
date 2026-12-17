@@ -16,9 +16,11 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 import site.davidhebert.page_frame.IntegrationTest;
 import site.davidhebert.page_frame.dto.EntryResponse;
+import site.davidhebert.page_frame.model.AppUser;
 import site.davidhebert.page_frame.model.Book;
 import site.davidhebert.page_frame.model.Entry;
 import site.davidhebert.page_frame.model.Movie;
+import site.davidhebert.page_frame.repository.AppUserRepository;
 import site.davidhebert.page_frame.repository.EntryRepository;
 import site.davidhebert.page_frame.repository.MediaItemRepository;
 
@@ -45,6 +47,9 @@ class EntryQueryCountTest {
     private MediaItemRepository mediaItemRepository;
 
     @Autowired
+    private AppUserRepository userRepository;
+
+    @Autowired
     private EntityManagerFactory entityManagerFactory;
 
     @PersistenceContext
@@ -60,22 +65,23 @@ class EntryQueryCountTest {
 
     @Test
     void loadingTheShelfUsesAFixedNumberOfQueries() {
+        Long ownerId = userRepository.save(new AppUser("counter@example.com", "{noop}unused", "Counter")).getId();
         for (int i = 0; i < BOOKS; i++) {
             Book book = mediaItemRepository.save(new Book("Book " + i, 2000 + i, List.of("Fiction"),
                     List.of("Author " + i, "Co-author " + i), null, null, null));
-            entryRepository.save(new Entry(book));
+            entryRepository.save(new Entry(book, ownerId));
         }
         for (int i = 0; i < MOVIES; i++) {
             Movie movie = mediaItemRepository.save(new Movie("Movie " + i, 2010 + i, List.of(),
                     List.of("Director " + i), 120, null));
-            entryRepository.save(new Entry(movie));
+            entryRepository.save(new Entry(movie, ownerId));
         }
         // Send the inserts, then forget everything so the next read really hits PostgreSQL
         entityManager.flush();
         entityManager.clear();
         statistics.clear();
 
-        List<EntryResponse> shelf = entryService.getAllEntries();
+        List<EntryResponse> shelf = entryService.getAllEntries(ownerId);
 
         long queries = statistics.getPrepareStatementCount();
         System.out.println("GET /entries for " + shelf.size() + " entries ran " + queries + " SQL statements");

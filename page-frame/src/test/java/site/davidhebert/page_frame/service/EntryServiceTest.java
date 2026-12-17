@@ -39,6 +39,8 @@ class EntryServiceTest {
     @Mock
     private MediaItemRepository mediaItemRepository;
 
+    private static final Long OWNER = 7L;
+
     private EntryService service;
     private Book dune;
 
@@ -53,7 +55,7 @@ class EntryServiceTest {
         when(mediaItemRepository.findById(1L)).thenReturn(Optional.of(dune));
         when(entryRepository.save(any(Entry.class))).thenAnswer(call -> call.getArgument(0));
 
-        EntryResponse response = service.addEntry(1L);
+        EntryResponse response = service.addEntry(OWNER, 1L);
 
         assertThat(response.status()).isEqualTo(Status.PLANNED);
         assertThat(response.mediaItem().title()).isEqualTo("Dune");
@@ -62,32 +64,33 @@ class EntryServiceTest {
         ArgumentCaptor<Entry> saved = ArgumentCaptor.forClass(Entry.class);
         verify(entryRepository).save(saved.capture());
         assertThat(saved.getValue().getItem()).isSameAs(dune);
+        assertThat(saved.getValue().getOwnerId()).isEqualTo(OWNER);
     }
 
     @Test
     void addEntryForAnUnknownItemThrowsNotFoundAndSavesNothing() {
         when(mediaItemRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.addEntry(99L))
+        assertThatThrownBy(() -> service.addEntry(OWNER, 99L))
                 .isInstanceOf(NotFoundException.class);
         verify(entryRepository, never()).save(any());
     }
 
     @Test
     void getEntryForAnUnknownIdThrowsNotFound() {
-        when(entryRepository.findById(99L)).thenReturn(Optional.empty());
+        when(entryRepository.findByIdAndOwnerId(99L, OWNER)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getEntry(99L))
+        assertThatThrownBy(() -> service.getEntry(OWNER, 99L))
                 .isInstanceOf(NotFoundException.class);
     }
 
     @Test
     void getAllEntriesConvertsEveryEntry() {
-        Entry first = new Entry(dune);
-        Entry second = new Entry(new Book("Emma", 1815, null, List.of("Jane Austen"), null, null, null));
-        when(entryRepository.findAllWithItem()).thenReturn(List.of(first, second));
+        Entry first = new Entry(dune, OWNER);
+        Entry second = new Entry(new Book("Emma", 1815, null, List.of("Jane Austen"), null, null, null), OWNER);
+        when(entryRepository.findAllWithItemByOwnerId(OWNER)).thenReturn(List.of(first, second));
 
-        List<EntryResponse> responses = service.getAllEntries();
+        List<EntryResponse> responses = service.getAllEntries(OWNER);
 
         assertThat(responses)
                 .extracting(r -> r.mediaItem().title())
@@ -96,10 +99,10 @@ class EntryServiceTest {
 
     @Test
     void startEntryMovesTheEntryToInProgress() {
-        Entry entry = new Entry(dune);
-        when(entryRepository.findById(5L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(dune, OWNER);
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.of(entry));
 
-        EntryResponse response = service.startEntry(5L, LocalDate.of(2026, 11, 20));
+        EntryResponse response = service.startEntry(OWNER, 5L, LocalDate.of(2026, 11, 20));
 
         assertThat(response.status()).isEqualTo(Status.IN_PROGRESS);
         assertThat(response.dateStarted()).isEqualTo(LocalDate.of(2026, 11, 20));
@@ -107,10 +110,10 @@ class EntryServiceTest {
 
     @Test
     void finishEntryUpdatesTheEntryWithoutAnExplicitSave() {
-        Entry entry = new Entry(dune);
-        when(entryRepository.findById(5L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(dune, OWNER);
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.of(entry));
 
-        EntryResponse response = service.finishEntry(5L, LocalDate.of(2026, 11, 25), 8);
+        EntryResponse response = service.finishEntry(OWNER, 5L, LocalDate.of(2026, 11, 25), 8);
 
         assertThat(response.status()).isEqualTo(Status.FINISHED);
         assertThat(response.rating()).isEqualTo(8);
@@ -121,38 +124,47 @@ class EntryServiceTest {
 
     @Test
     void finishEntryPassesDomainRuleViolationsThrough() {
-        Entry entry = new Entry(dune);
-        when(entryRepository.findById(5L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(dune, OWNER);
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.of(entry));
 
-        assertThatThrownBy(() -> service.finishEntry(5L, LocalDate.of(2026, 11, 25), 11))
+        assertThatThrownBy(() -> service.finishEntry(OWNER, 5L, LocalDate.of(2026, 11, 25), 11))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void updateNotesSetsTheNotes() {
-        Entry entry = new Entry(dune);
-        when(entryRepository.findById(5L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(dune, OWNER);
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.of(entry));
 
-        EntryResponse response = service.updateNotes(5L, "The desert politics carry the whole book.");
+        EntryResponse response = service.updateNotes(OWNER, 5L, "The desert politics carry the whole book.");
 
         assertThat(response.notes()).isEqualTo("The desert politics carry the whole book.");
     }
 
     @Test
-    void deleteEntryDeletesTheLoadedEntry() {
-        Entry entry = new Entry(dune);
-        when(entryRepository.findById(5L)).thenReturn(Optional.of(entry));
+    void anotherUsersEntryIsReportedAsNotFound() {
+        // The repository only finds entries owned by the caller, so someone else's id comes back empty
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.empty());
 
-        service.deleteEntry(5L);
+        assertThatThrownBy(() -> service.finishEntry(OWNER, 5L, LocalDate.of(2026, 11, 25), 8))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void deleteEntryDeletesTheLoadedEntry() {
+        Entry entry = new Entry(dune, OWNER);
+        when(entryRepository.findByIdAndOwnerId(5L, OWNER)).thenReturn(Optional.of(entry));
+
+        service.deleteEntry(OWNER, 5L);
 
         verify(entryRepository).delete(entry);
     }
 
     @Test
     void deleteEntryForAnUnknownIdThrowsNotFoundAndDeletesNothing() {
-        when(entryRepository.findById(99L)).thenReturn(Optional.empty());
+        when(entryRepository.findByIdAndOwnerId(99L, OWNER)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.deleteEntry(99L))
+        assertThatThrownBy(() -> service.deleteEntry(OWNER, 99L))
                 .isInstanceOf(NotFoundException.class);
         verify(entryRepository, never()).delete(any());
     }
@@ -160,11 +172,11 @@ class EntryServiceTest {
     @Test
     void deletingTheLastEntryAlsoDeletesItsMediaItem() {
         Book book = new Book("Dune", 1965, null, List.of("Frank Herbert"), null, null, null);
-        Entry entry = new Entry(book);
-        when(entryRepository.findById(1L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(book, OWNER);
+        when(entryRepository.findByIdAndOwnerId(1L, OWNER)).thenReturn(Optional.of(entry));
         when(entryRepository.existsByItemId(any())).thenReturn(false);
 
-        service.deleteEntry(1L);
+        service.deleteEntry(OWNER, 1L);
 
         verify(entryRepository).delete(entry);
         verify(mediaItemRepository).delete(book);
@@ -173,11 +185,11 @@ class EntryServiceTest {
     @Test
     void keepsTheMediaItemWhenAnotherEntryStillUsesIt() {
         Book book = new Book("Dune", 1965, null, List.of("Frank Herbert"), null, null, null);
-        Entry entry = new Entry(book);
-        when(entryRepository.findById(1L)).thenReturn(Optional.of(entry));
+        Entry entry = new Entry(book, OWNER);
+        when(entryRepository.findByIdAndOwnerId(1L, OWNER)).thenReturn(Optional.of(entry));
         when(entryRepository.existsByItemId(any())).thenReturn(true);
 
-        service.deleteEntry(1L);
+        service.deleteEntry(OWNER, 1L);
 
         verify(entryRepository).delete(entry);
         verify(mediaItemRepository, never()).delete(any());

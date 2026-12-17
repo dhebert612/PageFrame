@@ -22,13 +22,15 @@ class EntryTest {
     private static final LocalDate NOV_20 = LocalDate.of(2026, 11, 20);
     private static final LocalDate NOV_25 = LocalDate.of(2026, 11, 25);
 
+    private static final Long OWNER = 1L;
+
     private Book dune;
     private Entry entry;
 
     @BeforeEach
     void setUp() {
         dune = new Book("Dune", 1965, List.of("Science Fiction"), List.of("Frank Herbert"), null, 412, null);
-        entry = new Entry(dune);
+        entry = new Entry(dune, OWNER);
     }
 
     @Nested
@@ -39,10 +41,11 @@ class EntryTest {
         @DisplayName("starts as PLANNED, added today, with nothing else set")
         void newEntryIsPlanned() {
             LocalDate before = LocalDate.now();
-            Entry fresh = new Entry(dune);
+            Entry fresh = new Entry(dune, OWNER);
             LocalDate after = LocalDate.now();
 
             assertThat(fresh.getItem()).isSameAs(dune);
+            assertThat(fresh.getOwnerId()).isEqualTo(OWNER);
             assertThat(fresh.getStatus()).isEqualTo(Status.PLANNED);
             assertThat(fresh.getDateAdded()).isBetween(before, after);
             assertThat(fresh.getRating()).isNull();
@@ -54,7 +57,14 @@ class EntryTest {
         @Test
         @DisplayName("rejects a missing media item")
         void rejectsNullItem() {
-            assertThatThrownBy(() -> new Entry(null))
+            assertThatThrownBy(() -> new Entry(null, OWNER))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @Test
+        @DisplayName("rejects a missing owner")
+        void rejectsNullOwner() {
+            assertThatThrownBy(() -> new Entry(dune, null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -187,30 +197,52 @@ class EntryTest {
     }
 
     @Nested
+    @DisplayName("dropping")
     class Dropping {
+
         @Test
+        @DisplayName("moves a planned entry to DROPPED")
         void dropsAPlannedEntry() {
             entry.drop();
+
             assertThat(entry.getStatus()).isEqualTo(Status.DROPPED);
         }
 
         @Test
-        void keepsTheStartDateWhenDroppingInProgress() {
-            entry.start(LocalDate.of(2026, 3, 3));
+        @DisplayName("keeps the start date when dropping something in progress")
+        void keepsTheStartDate() {
+            entry.start(NOV_20);
+
             entry.drop();
-            assertThat(entry.getDateStarted()).isEqualTo(LocalDate.of(2026, 3, 3));
+
+            assertThat(entry.getStatus()).isEqualTo(Status.DROPPED);
+            assertThat(entry.getDateStarted()).isEqualTo(NOV_20);
         }
 
         @Test
-        void rejectsDroppingAFinishedEntry() {
-            entry.finish(LocalDate.of(2026, 3, 10), 8);
+        @DisplayName("rejects dropping a finished entry")
+        void rejectsDroppingFinished() {
+            entry.finish(NOV_25, 8);
+
+            assertThatThrownBy(entry::drop).isInstanceOf(IllegalArgumentException.class);
+            assertThat(entry.getStatus()).isEqualTo(Status.FINISHED);
+        }
+
+        @Test
+        @DisplayName("rejects dropping twice")
+        void rejectsDroppingTwice() {
+            entry.drop();
+
             assertThatThrownBy(entry::drop).isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test
-        void canStartAgainAfterDropping() {
+        @DisplayName("can be started again after dropping")
+        void canStartAgain() {
             entry.drop();
-            entry.start(LocalDate.of(2026, 4, 1));
+
+            entry.start(NOV_25);
+
             assertThat(entry.getStatus()).isEqualTo(Status.IN_PROGRESS);
         }
     }
