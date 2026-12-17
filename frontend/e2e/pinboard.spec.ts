@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { addBook, uniqueTitle } from './helpers'
 
 test.describe('pinboard filters', () => {
