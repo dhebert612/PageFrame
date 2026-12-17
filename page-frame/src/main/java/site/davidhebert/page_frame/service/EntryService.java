@@ -74,8 +74,15 @@ public class EntryService {
     }
 
     @Transactional
-    public void deleteEntry(Long entryId){
+    public void deleteEntry(Long entryId) {
         Entry entry = loadEntry(entryId);
+        MediaItem item = entry.getItem();
+
         entryRepository.delete(entry);
+
+        // The item only exists to be tracked; once nothing tracks it, remove it too
+        if (!entryRepository.existsByItemId(item.getId())) {
+            mediaItemRepository.delete(item);
+        }
     }
 }

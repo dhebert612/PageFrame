@@ -38,6 +38,9 @@ class RepositoryIntegrationTest {
     @PersistenceContext
     private EntityManager entityManager;
 
+    @Autowired
+    private site.davidhebert.page_frame.service.EntryService entryService;
+
     private void flushAndClear() {
         entityManager.flush();
         entityManager.clear();
@@ -92,5 +95,25 @@ class RepositoryIntegrationTest {
         assertThat(loaded.getDateFinished()).isEqualTo(LocalDate.of(2026, 11, 25));
         assertThat(loaded.getNotes()).isEqualTo("A house of endless halls.");
         assertThat(loaded.getItem().getTitle()).isEqualTo("Piranesi");
+    }
+
+    @Test
+    void deletingTheLastEntryRemovesTheBookAndItsAuthors() {
+        Book book = mediaItemRepository.save(
+                new Book("Circe", 2018, List.of("Myth"), List.of("Madeline Miller"), null, null, null));
+        Long entryId = entryRepository.save(new Entry(book)).getId();
+        Long bookId = book.getId();
+        flushAndClear();
+
+        entryService.deleteEntry(entryId);
+        flushAndClear();
+
+        assertThat(entryRepository.findById(entryId)).isEmpty();
+        assertThat(mediaItemRepository.findById(bookId)).isEmpty();
+        Number authorRows = (Number) entityManager
+                .createNativeQuery("select count(*) from book_authors where book_id = :id")
+                .setParameter("id", bookId)
+                .getSingleResult();
+        assertThat(authorRows.longValue()).isZero();
     }
 }
