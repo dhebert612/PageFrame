@@ -1,37 +1,9 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { send } from '@/api/http'
 import type { Entry } from '@/types/Entry'
 import type { CreateBookRequest } from '@/types/CreateBookRequest'
 import { todayIso } from '@/utils/format'
-
-const API = '/api/v1'
-
-/**
- * Sends a request to the backend and returns the parsed JSON.
- * On an error status it throws an Error carrying the backend's ErrorResponse message.
- */
-async function send<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`${API}${path}`, {
-    method,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
-
-  if (!response.ok) {
-    let message = `Request failed with status ${response.status}`
-    try {
-      const data = await response.json()
-      if (data && typeof data.message === 'string') message = data.message
-    } catch {
-      // body wasn't JSON — keep the generic message
-    }
-    throw new Error(message)
-  }
-
-  // 204 No Content (e.g. delete) has no body to parse
-  if (response.status === 204) return undefined as T
-  return (await response.json()) as T
-}
 
 export const useEntryStore = defineStore('entries', () => {
   const entries = ref<Entry[]>([])
@@ -44,6 +16,14 @@ export const useEntryStore = defineStore('entries', () => {
     const index = entries.value.findIndex((e) => e.id === updated.id)
     if (index === -1) entries.value.push(updated)
     else entries.value[index] = updated
+  }
+
+  /** Forget the shelf, e.g. on logout, so the next user never sees the previous one's books. */
+  function reset() {
+    entries.value = []
+    loading.value = false
+    loaded.value = false
+    error.value = null
   }
 
   async function fetchEntries() {
@@ -104,6 +84,7 @@ export const useEntryStore = defineStore('entries', () => {
     loading,
     loaded,
     error,
+    reset,
     fetchEntries,
     addBook,
     startEntry,

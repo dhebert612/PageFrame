@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { uniqueTitle } from './helpers'
 
 test.describe('add book errors', () => {

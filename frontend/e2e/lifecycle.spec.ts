@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { addBook, uniqueTitle } from './helpers'
 
 // Your turn: write these two, using shelf.spec.ts as the example.
