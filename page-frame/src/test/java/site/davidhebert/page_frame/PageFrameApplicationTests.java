@@ -1,20 +1,16 @@
 package site.davidhebert.page_frame;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
 /**
- * Starts the whole application. That needs a real PostgreSQL database (and the
- * POSTGRES_PASSWORD variable), so it can't run in CI yet.
- * Re-enable it once the tests start their own database with Testcontainers.
+ * Starts the whole application against a fresh PostgreSQL.
+ * This proves that Flyway's migrations run cleanly and that every entity
+ * matches the resulting schema (ddl-auto=validate fails startup otherwise).
  */
-@Disabled("Needs a running PostgreSQL — re-enable with Testcontainers")
-@SpringBootTest
+@IntegrationTest
 class PageFrameApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+    }
 }
