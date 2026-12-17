@@ -156,4 +156,30 @@ class EntryServiceTest {
                 .isInstanceOf(NotFoundException.class);
         verify(entryRepository, never()).delete(any());
     }
+
+    @Test
+    void deletingTheLastEntryAlsoDeletesItsMediaItem() {
+        Book book = new Book("Dune", 1965, null, List.of("Frank Herbert"), null, null, null);
+        Entry entry = new Entry(book);
+        when(entryRepository.findById(1L)).thenReturn(Optional.of(entry));
+        when(entryRepository.existsByItemId(any())).thenReturn(false);
+
+        service.deleteEntry(1L);
+
+        verify(entryRepository).delete(entry);
+        verify(mediaItemRepository).delete(book);
+    }
+
+    @Test
+    void keepsTheMediaItemWhenAnotherEntryStillUsesIt() {
+        Book book = new Book("Dune", 1965, null, List.of("Frank Herbert"), null, null, null);
+        Entry entry = new Entry(book);
+        when(entryRepository.findById(1L)).thenReturn(Optional.of(entry));
+        when(entryRepository.existsByItemId(any())).thenReturn(true);
+
+        service.deleteEntry(1L);
+
+        verify(entryRepository).delete(entry);
+        verify(mediaItemRepository, never()).delete(any());
+    }
 }

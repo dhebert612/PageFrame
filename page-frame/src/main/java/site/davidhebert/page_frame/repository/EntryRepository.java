@@ -10,4 +10,5 @@ import site.davidhebert.page_frame.model.Entry;
 public interface EntryRepository extends JpaRepository<Entry, Long> {
     @Query("select e from Entry e join fetch e.item order by e.id")
     List<Entry> findAllWithItem();
+    boolean existsByItemId(Long itemId);
 }
