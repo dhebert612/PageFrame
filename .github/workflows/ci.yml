@@ -215,7 +215,10 @@ jobs:
     name: Deploy to NAS
     # If images was skipped (nothing to ship), this is skipped too.
     needs: [ images ]
-    if: github.event_name == 'push'
+    if: >-
+      github.event_name == 'push' &&
+      !failure() && !cancelled() &&
+      needs.images.result == 'success'
     runs-on: ubuntu-latest
     concurrency: deploy-nas
     steps:
